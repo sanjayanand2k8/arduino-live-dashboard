@@ -1,0 +1,8 @@
+# TODO
+
+- [x] **Serial connection controls** — Provide a “Connect Arduino” button that calls `navigator.serial.requestPort()` (with a baud rate selector defaulting to 9600), plus a “Disconnect” button and a live connection status badge (Connected / Disconnected). Show a clear browser compatibility warning if `navigator.serial` is unavailable, reminding the user to use Chrome or Edge over localhost or HTTPS.
+- [x] **Robust serial stream parser** — Read incoming newline-delimited (`\n`) text from `port.readable` using `TextDecoderStream`. Support both plain numeric values (e.g., `512` or `28.4`) and JSON lines (e.g., `{"temp": 28.4, "humidity": 62}`) automatically, ignoring malformed or partial lines cleanly.
+- [x] **Live visualization and session stats** — Show a large live readout card with the current value, an editable unit label, and the timestamp of the last packet. Show session Minimum, Maximum, and Average values recorded during the current session. Plot the latest 50 readings in a smooth, auto-scrolling real-time line chart using Chart.js.
+- [x] **Data logging and export** — Provide a toggleable live serial monitor log panel showing raw incoming lines with timestamps. Provide “Clear Data” and “Export CSV” buttons that download the recorded session data as a `.csv` file containing timestamp and value.
+- [x] **Demo / simulation mode** — Provide a “Test with Simulated Data” toggle button so the chart, stats, and CSV export can be tested immediately without an Arduino connected.
+- [x] **Runnable project and instructions** — Deliver complete runnable project files and brief instructions for running the page locally on localhost and connecting an Arduino Uno.
