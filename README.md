@@ -19,7 +19,7 @@ Choose the same baud rate in the dashboard and your sketch. The default is 9600.
 {"gas":412,"baseline":330,"temp":4.0,"humidity":55,"spoiled":false}
 ```
 
-The JSON keys `gas`, `baseline`, `temp`, and `humidity` must contain finite numbers; `spoiled` must be a boolean. In this beginner example, the gas value is read from `A0`; `baseline`, temperature, humidity, and spoilage threshold are sample values that should be replaced with your sensor's calibration and temperature/humidity readings:
+The JSON keys `gas`, `baseline`, `temp`, and `humidity` must contain finite numbers; `spoiled` must be a boolean. In this beginner example, `gas` is the raw `A0` ADC count, so the dashboard labels it in ADC units rather than calibrated ppm. Replace `baseline`, temperature, humidity, and spoilage threshold with your sensor's calibration and temperature/humidity readings:
 
 ```cpp
 const int gasPin = A0;

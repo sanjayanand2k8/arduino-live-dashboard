@@ -190,7 +190,7 @@
     const percent = Math.max(0, (delta / threshold) * 100);
     const capped = Math.min(100, percent);
     ui.riskPercent.textContent = `${Math.round(percent)}%`;
-    ui.gasDelta.textContent = `${delta >= 0 ? '+' : ''}${formatNumber(delta)} ppm`;
+    ui.gasDelta.textContent = `${delta >= 0 ? '+' : ''}${formatNumber(delta)} ADC`;
     ui.riskMeterFill.style.width = `${capped}%`;
     ui.meterTrack.setAttribute('aria-valuenow', String(Math.round(capped)));
     ui.riskState.className = `risk-state ${percent >= 100 ? 'is-high' : 'is-safe'}`;
@@ -237,7 +237,7 @@
         maintainAspectRatio: false,
         animation: { duration: 240, easing: 'easeOutQuart' },
         interaction: { intersect: false, mode: 'index' },
-        plugins: { legend: { display: false }, tooltip: { displayColors: false, backgroundColor: '#2d3d32', titleColor: '#ccd9cb', bodyColor: '#fff', padding: 9, cornerRadius: 7, callbacks: { label(context) { return `${context.dataset.label}: ${formatNumber(context.parsed.y)} ppm`; } } } },
+        plugins: { legend: { display: false }, tooltip: { displayColors: false, backgroundColor: '#2d3d32', titleColor: '#ccd9cb', bodyColor: '#fff', padding: 9, cornerRadius: 7, callbacks: { label(context) { return `${context.dataset.label}: ${formatNumber(context.parsed.y)} ADC`; } } } },
         scales: {
           x: { grid: { display: false }, border: { display: false }, ticks: { color: '#a1aca3', maxTicksLimit: 6, maxRotation: 0, font: { family: 'DM Mono, monospace', size: 7 } } },
           y: { grace: '12%', grid: { color: 'rgba(231,236,229,.9)', drawTicks: false }, border: { display: false, dash: [3, 5] }, ticks: { color: '#a1aca3', maxTicksLimit: 5, padding: 8, font: { family: 'DM Mono, monospace', size: 7 } } }
