@@ -1,61 +1,65 @@
-# Arduino Live Dashboard
+# Smart Fridge Monitor
 
-A single-page sensor dashboard built with HTML, CSS, and vanilla JavaScript. It connects to an Arduino Uno through the browser's Web Serial API, plots readings in real time, calculates session statistics, logs incoming lines, and exports CSV. Simulation mode lets you explore the dashboard without hardware.
+A responsive, single-page fridge dashboard built with HTML, CSS, and vanilla JavaScript. Part one reads an Arduino Uno's gas, baseline, temperature, humidity, and spoilage status over Web Serial. Part two keeps an expiry-sorted food inventory in this browser's `localStorage`. Chart.js is loaded from jsDelivr.
 
 ## Run locally
 
-1. Install Python 3 if it is not already available.
-2. In this project folder, start the included local server script:
+1. Install Python 3 if needed.
+2. From this folder, run `./run-local.sh`, or use `python3 -m http.server 3000 --bind 127.0.0.1`.
+3. Open [http://localhost:3000](http://localhost:3000) in a current Google Chrome or Microsoft Edge browser.
+4. An internet connection is needed to load Chart.js and the optional web fonts. The dashboard files and saved inventory remain local.
 
-   ```bash
-   ./run-local.sh
-   ```
+Web Serial requires a supported Chromium browser and a secure context. `localhost` qualifies. For other hosts, use HTTPS; an ordinary LAN IP over HTTP is not a secure context.
 
-   Or run the equivalent command directly: `python3 -m http.server 3000 --bind 127.0.0.1`.
+## Arduino JSON format
 
-3. Open [http://localhost:3000](http://localhost:3000) in a current version of Google Chrome or Microsoft Edge.
-4. The chart library is loaded from jsDelivr, so an internet connection is needed for the chart. The other application code is served locally.
+Choose the same baud rate in the dashboard and your sketch. The default is 9600. Each serial line must be one complete JSON object followed by a newline:
 
-Web Serial is available in supported Chromium browsers on secure origins. `localhost` qualifies; a plain LAN IP or ordinary HTTP website does not. Use HTTPS when hosting the page anywhere other than localhost.
+```json
+{"gas":412,"baseline":330,"temp":4.0,"humidity":55,"spoiled":false}
+```
 
-## Connect an Arduino Uno
-
-1. Upload a sketch that writes one complete reading per line to the Uno. Set `Serial.begin(...)` to the baud rate selected on the page (9600 by default).
-2. Connect the Uno over USB. Close the Arduino IDE Serial Monitor or any other application that already has the port open.
-3. Choose the matching baud rate, click **Connect Arduino**, and select the Uno's USB serial port in the browser permission picker.
-4. Incoming newline-terminated numeric values (for example `512` or `28.4`) and JSON objects containing numeric fields (for example `{"temp":28.4,"humidity":62}`) are parsed automatically. If a JSON object contains multiple numbers, the display selects `value`, `reading`, `temp`, `temperature`, `humidity`, or `pressure` in that order, then the first numeric property. Other numeric fields remain visible in the raw log.
-
-Minimal numeric-reading sketch:
+The JSON keys `gas`, `baseline`, `temp`, and `humidity` must contain finite numbers; `spoiled` must be a boolean. In this beginner example, the gas value is read from `A0`; `baseline`, temperature, humidity, and spoilage threshold are sample values that should be replaced with your sensor's calibration and temperature/humidity readings:
 
 ```cpp
+const int gasPin = A0;
+const int spoilageMargin = 80;
+const int baseline = 330;
+
 void setup() {
   Serial.begin(9600);
 }
 
 void loop() {
-  int sensorValue = analogRead(A0);
-  Serial.println(sensorValue); // Serial.println terminates each packet with a newline
-  delay(250);
+  int gas = analogRead(gasPin);
+  float temp = 4.0;       // Replace with your temperature sensor reading
+  float humidity = 55.0;  // Replace with your humidity sensor reading
+  bool spoiled = (gas - baseline) >= spoilageMargin;
+
+  Serial.print("{\"gas\":"); Serial.print(gas);
+  Serial.print(",\"baseline\":"); Serial.print(baseline);
+  Serial.print(",\"temp\":"); Serial.print(temp, 1);
+  Serial.print(",\"humidity\":"); Serial.print(humidity, 1);
+  Serial.print(",\"spoiled\":"); Serial.print(spoiled ? "true" : "false");
+  Serial.println("}"); // Sends the newline that terminates each packet
+  delay(1000);
 }
 ```
 
-For JSON, print a complete object followed by a newline, for example:
+Close the Arduino IDE Serial Monitor or any other program that has the USB serial port open. Click **Connect Arduino**, select the Uno's port in the browser prompt, and check the Connected badge. Change the spoilage margin with the threshold slider; the risk meter and chart's dashed baseline-plus-threshold line follow it.
 
-```cpp
-Serial.println("{\"temp\":28.4,\"humidity\":62}");
-```
+## Using the monitor and inventory
 
-## Dashboard controls
+**Simulation Mode** produces sample readings whose gas level gradually rises through the spoiled threshold and later cycles back down. **Browser notification** asks for permission when enabled; **Sound alert** beeps when a new spoiled state arrives. Alerts occur on a transition into the spoiled state rather than on every packet.
 
-- **Test with Simulated Data** starts or stops a changing sample temperature stream. Starting simulation closes an active serial connection; stopping it keeps readings already collected in the session.
-- **Reading unit** is editable beside the live value.
-- **Show serial log** expands the timestamped raw-line monitor. Malformed complete lines are shown there but do not affect the chart or statistics. Incomplete lines without a newline are ignored.
-- **Clear Data** clears both the current-session readings and serial log without disconnecting the source.
-- **Export CSV** downloads the complete current session as `timestamp,value`; it includes all readings, not only the chart's most recent 50 points.
+The raw serial log can be shown or hidden. Valid and malformed complete lines are timestamped; incomplete lines without a newline are discarded. **Clear Data** clears the sensor session and serial log. **Export CSV** downloads all valid sensor packets with columns `timestamp,gas,baseline,temp,humidity,spoiled`.
 
-## Project files
+Add inventory with a name, category, quantity, date added, and expiry date. The table sorts by nearest expiry. Green badges mean more than three days remain, orange means zero to three days remain, and red means expired. **Mark as used** and **Delete** remove an item. If the sensor reports SPOILED, dairy and cooked-food rows are highlighted. Inventory is stored in this browser's local storage; clearing browser storage removes it.
 
-- `index.html` — dashboard structure and Chart.js include
-- `styles.css` — responsive visual system and layout
-- `app.js` — Web Serial stream, parser, statistics, chart, log, export, and simulation
-- `manus-routes.json` — route manifest for the web preview
+## Files
+
+- `index.html` — page structure and Chart.js include
+- `style.css` — responsive card-based styling
+- `script.js` — serial parser, chart, alerts, simulation, CSV export, and inventory
+- `manus-routes.json` — route manifest for the managed preview
+- `run-local.sh` — Python localhost server launcher

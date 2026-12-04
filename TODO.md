@@ -1,8 +1,22 @@
 # TODO
 
-- [x] **Serial connection controls** — Provide a “Connect Arduino” button that calls `navigator.serial.requestPort()` (with a baud rate selector defaulting to 9600), plus a “Disconnect” button and a live connection status badge (Connected / Disconnected). Show a clear browser compatibility warning if `navigator.serial` is unavailable, reminding the user to use Chrome or Edge over localhost or HTTPS.
-- [x] **Robust serial stream parser** — Read incoming newline-delimited (`\n`) text from `port.readable` using `TextDecoderStream`. Support both plain numeric values (e.g., `512` or `28.4`) and JSON lines (e.g., `{"temp": 28.4, "humidity": 62}`) automatically, ignoring malformed or partial lines cleanly.
-- [x] **Live visualization and session stats** — Show a large live readout card with the current value, an editable unit label, and the timestamp of the last packet. Show session Minimum, Maximum, and Average values recorded during the current session. Plot the latest 50 readings in a smooth, auto-scrolling real-time line chart using Chart.js.
-- [x] **Data logging and export** — Provide a toggleable live serial monitor log panel showing raw incoming lines with timestamps. Provide “Clear Data” and “Export CSV” buttons that download the recorded session data as a `.csv` file containing timestamp and value.
-- [x] **Demo / simulation mode** — Provide a “Test with Simulated Data” toggle button so the chart, stats, and CSV export can be tested immediately without an Arduino connected.
-- [x] **Runnable project and instructions** — Deliver complete runnable project files and brief instructions for running the page locally on localhost and connecting an Arduino Uno.
+## Live spoilage monitor
+
+- [x] **Serial connection and compatibility** — Provide a “Connect Arduino” button that calls `navigator.serial.requestPort()`, a baud-rate selector defaulting to 9600, a “Disconnect” button, and a Connected/Disconnected badge. Show a clear warning if `navigator.serial` is unavailable, telling the user to use Chrome or Edge on localhost or HTTPS.
+- [x] **JSON stream parser** — Read newline-delimited lines through `TextDecoderStream`. Parse JSON packets with numeric `gas`, `baseline`, `temp`, `humidity`, and boolean `spoiled` fields. Ignore malformed and incomplete lines without crashing.
+- [x] **Freshness state and alerts** — Show a green “FRESH” banner when `spoiled` is false and a flashing red “SPOILED - check your food” banner when it is true. Provide optional browser notifications and a beep on a transition into spoiled state.
+- [x] **Sensor metrics and risk** — Show cards for current gas value, baseline, temperature, humidity, and last update time. Include a spoilage-risk meter based on `gas - baseline` as a percentage of an adjustable threshold slider, default margin 80.
+- [x] **Chart and gas statistics** — Plot the last 50 gas readings in a live Chart.js line chart and include a dashed horizontal threshold line at `baseline + threshold`. Show session minimum, maximum, and average gas values.
+- [x] **Serial log and file export** — Provide a toggleable raw serial log panel with timestamps. “Clear Data” resets the session readings/log; “Export CSV” downloads readings with columns `timestamp, gas, baseline, temp, humidity, spoiled`.
+- [x] **Simulation mode** — Provide a toggle that generates plausible sensor readings without hardware and gradually raises gas into the spoiled state.
+
+## Fridge inventory
+
+- [x] **Add inventory item** — Provide a form for item name, category (`dairy`, `veg`, `fruit`, `cooked`, `meat`, `other`), quantity, date added, and expiry date.
+- [x] **Persistent, sorted list** — Store items in `localStorage`. Sort the inventory table by days left. Use green badges for more than 3 days, orange badges for 3 days or fewer, and red badges for expired items.
+- [x] **Inventory actions and totals** — Provide delete and “mark as used” buttons. Show top summary values for total items, expiring soon, and expired.
+- [x] **Connect spoilage to inventory** — When the sensor reports spoiled, show a banner telling the user to check cooked and dairy items and visually highlight matching inventory items.
+
+## Delivery
+
+- [x] **Runnable, beginner-friendly project** — Deliver `index.html`, `style.css`, and `script.js` with comments, a responsive card-based interface, and brief localhost and Arduino connection instructions.
